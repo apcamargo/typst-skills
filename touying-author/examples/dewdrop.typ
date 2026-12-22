@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import themes.dewdrop: *
 
 #import "@preview/numbly:0.1.0": numbly
@@ -13,6 +13,7 @@
     author: [Authors],
     date: datetime.today(),
     institution: [Institution],
+    contact: [contact\@mail.com],
   ),
 )
 

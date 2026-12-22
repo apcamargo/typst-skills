@@ -4,8 +4,6 @@ sidebar_position: 6
 
 # Stargazer Theme
 
-![image](https://github.com/user-attachments/assets/4950008f-ac64-47ab-a7ca-cdf15361ba0f)
-
 The Stargazer theme, originally created by [Coekjan](https://github.com/Coekjan/) for the [touying-buaa](https://github.com/Coekjan/touying-buaa) project, is an aesthetically pleasing and versatile theme suitable for everyday use.
 
 ## Initialization
@@ -13,7 +11,7 @@ The Stargazer theme, originally created by [Coekjan](https://github.com/Coekjan/
 You can initialize the theme with the following code:
 
 ```typst
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import themes.stargazer: *
 
 #import "@preview/numbly:0.1.0": numbly
@@ -26,6 +24,7 @@ You can initialize the theme with the following code:
     author: [Authors],
     date: datetime.today(),
     institution: [Institution],
+    contact: [contact\@mail.com],
     logo: emoji.school,
   ),
 )
@@ -41,10 +40,11 @@ The `stargazer-theme` accepts the following parameters:
 
 - `aspect-ratio`: The aspect ratio of the slides, either "16-9" or "4-3", with a default of "16-9".
 - `align`: The alignment of the slides, with a default of `horizon`.
-- `alpha`: The transparency of the slides, with a default of `20%`.
-- `title`: The content displayed in the header, with a default of `utils.display-current-heading()`, or you can pass a function like `self => self.info.title`.
+- `alpha`: The transparency of the covered (not-yet-reached) headings in the outlines, with a default of `20%`.
+- `title`: The content displayed in the header, with a default of `self => utils.display-current-heading(depth: self.slide-level)`, or you can pass a function like `self => self.info.title`.
+- `header-right`: The content displayed on the right side of the header's navigation bar, with a default of `self => self.info.logo`.
 - `progress-bar`: Whether to display a progress bar at the bottom of the slide, with a default of `true`.
-- `footer-columns`: The widths of the three footer columns, with a default of `(25%, 25%, 1fr, 5em)`.
+- `footer-columns`: The widths of the four footer columns, with a default of `(25%, 25%, 1fr, 5em)`.
 - `footer-a`: The first column, with a default of `self => self.info.author`.
 - `footer-b`: The second column, with a default of `self => utils.display-info-date(self)`.
 - `footer-c`: The third column, with a default of `self => if self.info.short-title == auto { self.info.title } else { self.info.short-title }`.
@@ -72,7 +72,7 @@ You can modify this color scheme using `config-colors()`.
 The Stargazer theme offers a variety of custom slide functions:
 
 ```typst
-#title-slide(extra: none, ..args)
+#title-slide(config: (:), extra: none, ..args)
 ```
 
 `title-slide` reads information from `self.info` for display, and you can also pass an `extra` parameter for additional information.
@@ -81,53 +81,94 @@ The Stargazer theme offers a variety of custom slide functions:
 
 ```typst
 #slide(
+  title: auto,
+  header: auto,
+  footer: auto,
+  align: auto,
   config: (:),
   repeat: auto,
   setting: body => body,
-  composer: components.side-by-side,
-  // stargazer theme
-  title: auto,
-  footer: auto,
-  align: horizon,
-)[  
+  composer: auto,
+)[
   ...
 ]
 ```
 
-A standard slide function with a title and footer by default, where `title` defaults to the current section title, and the footer is the one you set.
+A standard slide function with a title and a footer. `title`, `header`, `footer` and `align` all default to `auto`, meaning they follow the theme-level settings; giving a non-`auto` value overrides the corresponding `self.store` field for that one slide.
 
 ---
 
 ```typst
-#outline-slide[  
+#outline-slide(
+  config: (:),
+  title: utils.i18n-outline-title,
+  numbered: true,
+  level: none,
+  ..args,
+)
+```
+
+Used to add a table of contents slide. The `..args` are forwarded to [`components.custom-progressive-outline`](https://touying-typ.github.io/docs/reference/components/custom-progressive-outline).
+
+The outline slide places an invisible heading with `place(hide(heading(..)))`, so that both the slide header and the speaker-note panel can pick the title up through `utils.display-current-heading`; it no longer overwrites `self.store.title`.
+
+---
+
+```typst
+#focus-slide[
   ...
 ]
 ```
 
-Used to add a table of contents slide.
+Used to draw the audience's attention. The background color is `self.colors.primary`.
 
 ---
 
 ```typst
-#focus-slide[  
-  ...
-]
+#new-section-slide(
+  config: (:),
+  title: utils.i18n-outline-title,
+  level: 1,
+  numbered: true,
+  ..args,
+  body,
+)
 ```
 
-Used to draw the audience's attention. The background color is `self.colors.primary-dark`.
+Start a new section with the given title; it is implemented by delegating to `outline-slide`. It is already registered through `config-common(new-section-slide-fn: ..)`, so it is normally triggered by writing `= Title` and does not need to be called by hand.
 
 ---
 
 ```typst
-#new-section-slide(short-title: auto, title)
+#ending-slide(config: (:), title: none, body)
 ```
 
-Start a new section with the given title.
+Used for the closing slide. When a `title` is given it is shown in a block filled with `self.colors.tertiary`, and an invisible heading is placed alongside it so that the slide header and the speaker-note panel can pick the title up.
+
+---
+
+```typst
+#tblock(title: none, it)
+```
+
+Stargazer's own theorem block: the title bar uses `self.colors.primary-dark` and the body a lightened `self.colors.primary`. It is built on `touying-fn-wrapper-raw`, so it works normally together with animation functions such as `#pause` and `#uncover`.
+
+## Speaker Notes
+
+Stargazer defines its own `notes` function and registers it with `config-common(notes-fn: notes)`, so the notes panel on a second screen and in the only-notes view follows the theme's colors. It is built on top of `touying-notes`, and you can override it with your own implementation:
+
+```typst
+#show: stargazer-theme.with(
+  config-common(notes-fn: my-notes),
+)
+```
+
+See [Speaker Notes](../tutorials/speaker-notes.md) for details.
 
 ## Example
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.stargazer: *
 
 #import "@preview/numbly:0.1.0": numbly
@@ -140,6 +181,7 @@ Start a new section with the given title.
     author: [Authors],
     date: datetime.today(),
     institution: [Institution],
+    contact: [contact\@mail.com],
     logo: emoji.school,
   ),
 )
@@ -194,4 +236,3 @@ Meanwhile, #pause we can also use `#meanwhile` to #pause display other content s
 
 Please pay attention to the current slide number.
 ```
-

@@ -1,15 +1,13 @@
 ---
-sidebar_position: 2
+sidebar_position: 13
 ---
 
 # MiTeX
 
-During the process of creating slides, we often already have a LaTeX math equation that we simply want to paste into the slides without transcribing it into a Typst math equation. In such cases, we can use [MiTeX](https://github.com/mitex-rs/mitex).
+[MiTeX](https://github.com/mitex-rs/mitex) turns LaTeX math into Typst math. It is useful when you already have a LaTeX equation that you want to paste into a slide without writing it again. This can look something like this:
 
-Example:
-
-```typst
-#import "@preview/mitex:0.2.5": *
+```example
+#import "@preview/mitex:0.2.7": *
 
 Write inline equations like #mi("x") or #mi[y].
 
@@ -23,13 +21,19 @@ Also block equations (this case is from #text(blue.lighten(20%), link("https://k
 `)
 ```
 
-![image](https://github.com/mitex-rs/mitex/assets/34951714/c425b2ae-b50b-46a8-a451-4d9e8e70626b)
+## Reveal an equation step by step
 
-Touying also provides a `touying-mitex` function, which can be used for example
+Touying has `touying-mitex` for that. Pass it the `mitex` function and the LaTeX code, and write `\pause` where the equation should stop:
 
-```typst
+```example
+#import "@preview/touying:0.8.1": *
+#import themes.simple: *
+#show: simple-theme
+#import "@preview/mitex:0.2.7": *
+
 #touying-mitex(mitex, `
   f(x) &= \pause x^2 + 2x + 1  \\
       &= \pause (x + 1)^2  \\
 `)
 ```
+

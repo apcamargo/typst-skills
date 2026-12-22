@@ -4,31 +4,33 @@ sidebar_position: 3
 
 # CeTZ
 
-Touying provides the `touying-reducer`, which adds `pause` and `meanwhile` animations to CeTZ and Fletcher.
-
-## Simple Animation
-
-An example:
+[CeTZ](https://github.com/cetz-package/cetz) draws diagrams from drawing commands. Bind its canvas once with `touying-reduce`, and you can animate it with `pause`, `meanwhile`, `uncover` and all other animation functions.
 
 ```typst
-#import "@preview/touying:0.6.1": *
-#import themes.metropolis: *
-#import "@preview/cetz:0.3.2"
-#import "@preview/fletcher:0.5.5" as fletcher: node, edge
+#let cetz-canvas = touying-reduce.with(cetz)
+```
 
-// cetz and fletcher bindings for touying
-#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
-#let fletcher-diagram = touying-reducer.with(reduce: fletcher.diagram, cover: fletcher.hide)
+`touying-diagram` is the same function under another name. If you want to give the bindings yourself, use `touying-reducer`, see [Integrate Your Package](./reducer-bindings.md).
+
+## Reveal with `pause`
+
+Wrap the commands in curly braces. Put `pause` in an array, `(pause,)`, so that it can be joined with the arrays of the drawing commands:
+
+```example
+#import "@preview/touying:0.8.1": *
+#import themes.metropolis: *
+#import "@preview/cetz:0.5.3"
+
+#let cetz-canvas = touying-reduce.with(cetz)
 
 #show: metropolis-theme.with(aspect-ratio: "16-9")
 
-// cetz animation
 #slide[
   Cetz in Touying:
 
   #cetz-canvas({
     import cetz.draw: *
-    
+
     rect((0,0), (5,5))
 
     (pause,)
@@ -42,47 +44,59 @@ An example:
     line((0,0), (2.5, 2.5), name: "line")
   })
 ]
-
-// fletcher animation
-#slide[
-  Fletcher in Touying:
-
-  #fletcher-diagram(
-    node-stroke: .1em,
-    node-fill: gradient.radial(blue.lighten(80%), blue, center: (30%, 20%), radius: 80%),
-    spacing: 4em,
-    edge((-1,0), "r", "-|>", `open(path)`, label-pos: 0, label-side: center),
-    node((0,0), `reading`, radius: 2em),
-    edge((0,0), (0,0), `read()`, "--|>", bend: 130deg),
-    pause,
-    edge(`read()`, "-|>"),
-    node((1,0), `eof`, radius: 2em),
-    pause,
-    edge(`close()`, "-|>"),
-    node((2,0), `closed`, radius: 2em, extrude: (-2.5, 0)),
-    edge((0,0), (2,0), `close()`, "-|>", bend: -40deg),
-  )
-]
 ```
 
-![image](https://github.com/touying-typ/touying/assets/34951714/9ba71f54-2a5d-4144-996c-4a42833cc5cc)
+## `only` and `uncover`
 
+`only` and `uncover` work in the same way. Wrap them in an array too, `(only(..),)`:
 
-## only and uncover
+```example
+#import "@preview/touying:0.8.1": *
+#import themes.simple: *
+#show: simple-theme.with(aspect-ratio: "16-9")
+#import "@preview/cetz:0.5.3"
 
-In fact, we can also use `only` and `uncover` within CeTZ, but it requires a bit of technique:
+#let cetz-canvas = touying-diagram.with(cetz)
 
-```typst
+== Only and Uncover in Cetz
+
+Cetz in Touying in subslide #touying-get-config("subslide")
+
+#cetz-canvas({
+  import cetz.draw: *
+
+  rect((0,0), (5,5))
+
+  (uncover("2-3", {
+    rect((0,0), (1,1))
+    rect((1,1), (2,2))
+    rect((2,2), (3,3))
+  }),)
+
+  (only(3, line((0,0), (2.5, 2.5), name: "line")),)
+})
+```
+
+## With the slide `self`
+
+You can also take the animation functions from utils. Then you do not wrap them in an array, but you have to count the subslides yourself and pass the right `repeat` to your slide call:
+
+```example
+#import "@preview/touying:0.8.1": *
+#import themes.simple: *
+#show: simple-theme.with(aspect-ratio: "16-9")
+#import "@preview/cetz:0.5.3"
+
 #slide(repeat: 3, self => [
-  #let (uncover, only) = utils.methods(self)
+  #let (uncover, only, alternatives) = utils.methods(self)
 
   Cetz in Touying in subslide #self.subslide:
 
   #cetz.canvas({
     import cetz.draw: *
-    let self = (self.methods.update-cover)(self: self, hide.with(bounds: true))
-    let (uncover,) = utils.methods(self)
-    
+    // use the hide function of cetz for covering
+    let uncover = uncover.with(cover-fn: hide.with(bounds: true))
+
     rect((0,0), (5,5))
 
     uncover("2-3", {
@@ -95,3 +109,7 @@ In fact, we can also use `only` and `uncover` within CeTZ, but it requires a bit
   })
 ])
 ```
+
+## Good to know
+
+- For plots in a canvas, see [CeTZ Plot](./cetz-plot.md).

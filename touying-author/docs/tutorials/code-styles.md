@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 1
 ---
 
 # Code Style
@@ -8,8 +8,8 @@ sidebar_position: 4
 
 If we just need to use it simply, we can directly input content under the title, just like writing a normal Typst document. The titles here serve to separate pages, and we can also normally use commands like `#pause` to achieve animation effects.
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(aspect-ratio: "16-9")
@@ -25,14 +25,12 @@ Hello, Touying!
 Hello, Typst!
 ```
 
-![image](https://github.com/touying-typ/touying/assets/34951714/f5bdbf8f-7bf9-45fd-9923-0fa5d66450b2)
-
 And you can use an empty title `== <touying:hidden>` to create a new page, which is also helpful to clear the continued application of the previous title.
 
 If we need to maintain the current title and just want to add a new page, we can use `#pagebreak()`, or directly use `---` to split the page, the latter is parsed as `#pagebreak()` in Touying.
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(aspect-ratio: "16-9")
@@ -48,16 +46,14 @@ Hello, Touying!
 Hello, Typst!
 ```
 
-![image](https://github.com/user-attachments/assets/42f4de99-3be4-4764-a2b6-f26201295ed1)
-
 ## Block Style
 
 Many times, using only the simple style cannot achieve all the functions we need. For more powerful functions and clearer structure, we can also use the block style in the form of `#slide[...]`.
 
 For example, the above example can be transformed into
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(aspect-ratio: "16-9")
@@ -90,8 +86,8 @@ You may have noticed that when using the simple theme, using a first-level title
 
 If we do not want it to automatically create such a section slide, we can remove this method:
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(
@@ -110,14 +106,12 @@ Hello, Touying!
 Hello, Typst!
 ```
 
-![image](https://github.com/touying-typ/touying/assets/34951714/17a89a59-9491-4e1f-95c0-09a22105ab35)
-
 As you can see, this will only result in two pages, and the default section slide will disappear.
 
 Similarly, we can also register a new section slide:
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(
@@ -146,5 +140,3 @@ Hello, Touying!
 
 Hello, Typst!
 ```
-
-![image](https://github.com/touying-typ/touying/assets/34951714/5305efda-0cd4-42eb-9f2e-89abc30b6ca2)

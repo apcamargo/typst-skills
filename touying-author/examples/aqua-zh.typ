@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import themes.aqua: *
 
 #show: aqua-theme.with(

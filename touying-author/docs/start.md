@@ -4,12 +4,12 @@ sidebar_position: 2
 
 # Getting Started
 
-Before you begin, make sure you have the Typst environment installed. If not, you can use the [Web App](https://typst.app/) or install the [Tinymist LSP](https://marketplace.visualstudio.com/items?itemName=myriad-dreamin.tinymist) plugins for VS Code.
+Before you begin, make sure you have the Typst environment installed. If not, you can use the [Web App](https://typst.app/) or install [Tinymist LSP](https://github.com/Myriad-Dreamin/tinymist) in any editor with LSP support; Tinymist also provides a [VS Code extension](https://marketplace.visualstudio.com/items?itemName=myriad-dreamin.tinymist).
 
 To use Touying, you just need to include the following in your document:
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 
 #show: simple-theme.with(aspect-ratio: "16-9")
@@ -25,8 +25,6 @@ Hello, Touying!
 Hello, Typst!
 ```
 
-![image](https://github.com/touying-typ/touying/assets/34951714/f5bdbf8f-7bf9-45fd-9923-0fa5d66450b2)
-
 It's that simple! You've created your first Touying slides. Congratulations! 🎉
 
 **Tip:** You can use Typst syntax like `#import "config.typ": *` or `#include "content.typ"` to implement Touying's multi-file architecture.
@@ -37,19 +35,22 @@ In fact, Touying provides various styles for slide writing. You can also use the
 
 Touying offers many built-in themes to easily create beautiful slides. For example, in this case:
 
-```typst
-#import "@preview/touying:0.6.1": *
+```example
+#import "@preview/touying:0.8.1": *
 #import themes.university: *
-#import "@preview/cetz:0.3.2"
-#import "@preview/fletcher:0.5.5" as fletcher: node, edge
+#import "@preview/cetz:0.5.3"
+#import "@preview/fletcher:0.6.0" as fletcher: node, edge
 #import "@preview/numbly:0.1.0": numbly
-#import "@preview/theorion:0.3.2": *
+#import "@preview/theorion:0.6.0": *
 #import cosmos.clouds: *
 #show: show-theorion
 
-// cetz and fletcher bindings for touying
-#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
-#let fletcher-diagram = touying-reducer.with(reduce: fletcher.diagram, cover: fletcher.hide)
+// fletcher bindings for touying
+#let fletcher-diagram = touying-reduce.with(fletcher)
+
+// explicit bindings no longer needed we can just write `touying-(diagram|reduce)(cetz, {...})`
+//#let cetz-canvas = touying-reducer.with(reduce: cetz.canvas, cover: cetz.draw.hide.with(bounds: true))
+#let cetz-canvas = touying-reduce.with(cetz)
 
 #show: university-theme.with(
   aspect-ratio: "16-9",
@@ -62,6 +63,7 @@ Touying offers many built-in themes to easily create beautiful slides. For examp
     author: [Authors],
     date: datetime.today(),
     institution: [Institution],
+    contact: [contact\@mail.com],
     logo: emoji.school,
   ),
 )
@@ -96,7 +98,7 @@ Meanwhile, #pause we can also use `#meanwhile` to #pause display other content s
 
 == Complex Animation
 
-At subslide #touying-fn-wrapper((self: none) => str(self.subslide)), we can
+At subslide #touying-fn-wrapper-raw((self: none) => str(self.subslide)), we can
 
 use #uncover("2-")[`#uncover` function] for reserving space,
 
@@ -172,7 +174,7 @@ Fletcher Animation in Touying:
   spacing: 4em,
   edge((-1, 0), "r", "-|>", `open(path)`, label-pos: 0, label-side: center),
   node((0, 0), `reading`, radius: 2em),
-  edge((0, 0), (0, 0), `read()`, "--|>", bend: 130deg),
+  edge((0, 0), `read()`, "--|>", loop: top, size: 3em),
   pause,
   edge(`read()`, "-|>"),
   node((1, 0), `eof`, radius: 2em),
@@ -228,12 +230,26 @@ Fletcher Animation in Touying:
 
 = Others
 
-== Side-by-side
+== Multiple columns
 
-#slide(composer: (1fr, 1fr))[
+#cols[
   First column.
 ][
   Second column.
+]
+
+== Multiple columns with equal height blocks
+
+#cols(columns: (1fr, 1fr), gutter: 1em, lazy-layout: true)[
+  #emph-block[
+    First column with equal height: #lorem(10)
+    #lazy-v(1fr)
+  ]
+][
+  #emph-block[
+    Second column with equal height: : #lorem(15)
+    #lazy-v(1fr)
+  ]
 ]
 
 
@@ -251,6 +267,10 @@ Fletcher Animation in Touying:
 Please pay attention to the current slide number.
 ```
 
-![image](https://github.com/user-attachments/assets/b1dfc4d9-e263-46ff-8588-a0635870e370)
+Touying offers many built-in themes to easily create beautiful slides. For example, `#show: university-theme.with()` uses the university theme. For more detailed tutorials on themes, you can refer to the following sections.
 
-For more detailed tutorials on themes, you can refer to the following sections.
+:::tip[Tip]
+
+The `#speaker-note[..]` in the example above is a speaker note. Besides `config-common(show-notes-on-second-screen: right)`, which also takes `top`, `bottom` and `left`, Touying can export a pdfpc file and more. See the [Speaker Notes](./tutorials/speaker-notes.md) tutorial.
+
+:::
